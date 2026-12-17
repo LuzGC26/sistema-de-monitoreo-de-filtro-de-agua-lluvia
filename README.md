@@ -12,7 +12,7 @@ con aplicación web local alojada en el propio ESP32 (sin internet).
 |---|---|---|
 | 1 | Arquitectura y herramientas (`docs/ARQUITECTURA.md`, `firmware/00_prueba_entorno`) | Entregada |
 | 2 | Aplicación web con modo simulación (`web/`) | Entregada |
-| 3 | Conexiones físicas | En pausa (falta el hardware y las fotos del módulo de pH) |
+| 3 | Conexiones físicas |  hardware y módulo de pH |
 | 4 | Pruebas individuales de sensores | Pendiente de hardware (el firmware ya incluye diagnóstico por Monitor Serie) |
 | 5 | Calibración y validación | Firmware y pantalla de calibración entregados; falta calibrar con el hardware |
 | 6 | Comunicación ESP32 ↔ aplicación | Firmware completo entregado (`firmware/AquaMonitor_ESP32`); sin probar en hardware |
