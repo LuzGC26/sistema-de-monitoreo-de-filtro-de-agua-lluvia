@@ -1,0 +1,17 @@
+# Salida de compilación de Arduino / PlatformIO
+build/
+*.bin
+*.elf
+*.map
+.pio/
+# Paquetes comprimidos generados para entrega
+*.zip
+# Secretos y configuración local
+.env
+.env.*
+secrets.h
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
