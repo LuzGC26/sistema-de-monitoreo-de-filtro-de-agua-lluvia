@@ -7,7 +7,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var TITULOS = {
     panel: 'Panel general', mediciones: 'Mediciones', historial: 'Historial de pruebas',
-    analisis: 'Gráficas y análisis', laboratorio: 'Laboratorio y clasificación',
+    analisis: 'Gráficas y análisis', laboratorio: 'Laboratorio y clasificación', calibracion: 'Calibración de sensores',
     configuracion: 'Configuración', informacion: 'Información y normativa'
   };
 
@@ -233,6 +233,7 @@
       case 'historial': renderHistorial(); break;
       case 'analisis': renderAnalisis(); break;
       case 'laboratorio': renderLaboratorio(); break;
+      case 'calibracion': renderCalibracion(true); break;
       case 'configuracion': renderConfiguracion(); break;
     }
   }
@@ -242,6 +243,7 @@
     renderConexion();
     if (estado.vista === 'panel') renderPanel();
     if (estado.vista === 'mediciones') renderLecturaMediciones();
+    if (estado.vista === 'calibracion') renderCalibracion(false);
   }
 
   function renderConexion() {
@@ -909,6 +911,80 @@
     if (guardarPrueba(p)) { notificar('Resultados de laboratorio guardados en ' + p.folio + '.'); renderLaboratorio(); }
   }
 
+
+  /* ===================== Calibración ===================== */
+  var calDatos = null, calCargando = false;
+
+  function mensajeCal(texto, tipo) {
+    var m = $('calMensaje');
+    m.hidden = !texto;
+    m.className = 'mensaje' + (tipo ? ' mensaje-' + tipo : '');
+    m.textContent = texto || '';
+  }
+
+  function renderCalibracion(recargar) {
+    var real = estado.modo === 'real';
+    var conectado = real && estado.conexion === 'conectado';
+    $('calAvisoModo').hidden = real;
+    document.querySelectorAll('#vista-calibracion button').forEach(function (b) { b.disabled = !conectado; });
+    $('calOrigen').textContent = real ? (conectado ? 'ESP32 conectado' : 'ESP32 sin conexión') : 'Simulación';
+
+    var l = estado.lectura;
+    function fila(nombre, s, valor) {
+      if (!s) return '<tr><td>' + nombre + '</td><td colspan="5" class="texto-tenue">Sin lectura</td></tr>';
+      var nivel = s.estado === 'ok' ? 'ok' : (s.estado === 'inestable' ? 'aviso' : 'error');
+      return '<tr><td>' + nombre + '</td><td>' + indicador(nivel, TEXTO_SENSOR[s.estado] || s.estado) + '</td>' +
+        '<td class="num">' + num(s.voltajeAdc, 3) + ' V</td><td class="num">' + num(s.voltaje, 3) + ' V</td>' +
+        '<td class="num">' + (typeof s.desvMv === 'number' ? '± ' + s.desvMv.toFixed(0) + ' mV' : '—') + '</td><td class="num">' + valor + '</td></tr>';
+    }
+    $('calSenales').innerHTML = fila('Turbidez (GPIO34)', l && l.turbidez, l ? fmtTurb(l.turbidez) : '—') + fila('pH (GPIO35)', l && l.ph, l ? fmtPh(l.ph) : '—');
+
+    if (!real) { calDatos = null; pintarCalibracion(); return; }
+    if (conectado && (recargar || !calDatos) && !calCargando) {
+      calCargando = true;
+      AM.api.obtenerCalibracion().then(function (d) { calDatos = d; pintarCalibracion(); })
+        .catch(function (e) { mensajeCal('No se pudo leer la calibración: ' + e.message, 'error'); })
+        .then(function () { calCargando = false; });
+    } else if (recargar) {
+      pintarCalibracion();
+    }
+  }
+
+  function pintarCalibracion() {
+    var d = calDatos;
+    if (!d) {
+      $('calPhPuntos').innerHTML = '<tr><td colspan="2" class="texto-tenue">' + (estado.modo === 'real' ? 'Conecte el ESP32 para consultar la calibración.' : 'No aplica en simulación.') + '</td></tr>';
+      $('calTurbPuntos').innerHTML = '';
+      $('calPhEstado').textContent = '';
+      $('calTurbRef').textContent = '';
+      return;
+    }
+    var pp = (d.ph && d.ph.puntos) || [];
+    $('calPhPuntos').innerHTML = pp.length ? pp.map(function (p) { return '<tr><td class="num">' + p.ph.toFixed(2) + '</td><td class="num">' + p.voltaje_v.toFixed(4) + '</td></tr>'; }).join('') :
+      '<tr><td colspan="2" class="texto-tenue">Sin puntos registrados.</td></tr>';
+    $('calPhEstado').innerHTML = d.ph.calibrado ?
+      indicador('ok', 'Calibrado') + ' · pH = ' + d.ph.pendiente_ph_por_v.toFixed(3) + ' × V + ' + d.ph.ordenada_ph.toFixed(3) + (d.ph.fecha_ms ? ' · ' + fmtFecha(d.ph.fecha_ms, false) : '') + ' · origen: ' + esc(d.ph.origen) :
+      indicador('aviso', 'Sin calibrar') + ' · ' + esc(d.ph.problema || '');
+    var t = d.turbidez || {};
+    $('calTurbRef').innerHTML = typeof t.referencia_clara_v === 'number' ?
+      indicador('ok', 'Referencia: ' + t.referencia_clara_v.toFixed(3) + ' V') + (t.fecha_referencia_ms ? ' · ' + fmtFecha(t.fecha_referencia_ms, false) : '') :
+      indicador('aviso', 'Sin referencia de agua clara: se reporta voltaje');
+    var tp = t.puntos_unt || [];
+    $('calTurbPuntos').innerHTML = tp.length ? tp.map(function (p) { return '<tr><td class="num">' + p.unt.toFixed(2) + '</td><td class="num">' + p.voltaje_v.toFixed(4) + '</td></tr>'; }).join('') +
+      (tp.length < 2 ? '<tr><td colspan="2" class="texto-tenue">Se requiere al menos otro punto para reportar UNT.</td></tr>' : '') :
+      '<tr><td colspan="2" class="texto-tenue">Sin puntos en UNT: no se reportan UNT.</td></tr>';
+  }
+
+  function accionCalibracion(cuerpo, confirmacion) {
+    if (confirmacion && !confirm(confirmacion)) return;
+    mensajeCal('Enviando al ESP32…', 'info');
+    AM.api.calibrar(cuerpo).then(function (d) {
+      calDatos = d;
+      pintarCalibracion();
+      mensajeCal(d.mensaje || 'Calibración actualizada.', 'ok');
+    }).catch(function (e) { mensajeCal(e.message, 'error'); });
+  }
+
   /* ===================== Configuración ===================== */
   function aplicarTextos() {
     document.querySelectorAll('[data-texto]').forEach(function (n) { n.textContent = AM.config[n.dataset.texto] || ''; });
@@ -1050,6 +1126,26 @@
     // Laboratorio
     $('lPrueba').addEventListener('change', renderLaboratorio);
     $('formLab').addEventListener('submit', guardarLaboratorio);
+
+
+    // Calibración
+    $('formCalPh').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var ph = numeroDe(ev.target.ph.value);
+      if (ph === null || ph < 0 || ph > 14) { mensajeCal('Indique un pH entre 0 y 14.', 'error'); return; }
+      var l = estado.lectura;
+      if (l && l.ph.estado !== 'ok') { mensajeCal('La señal de pH no es válida (' + l.ph.estado + '). Espere a que se estabilice.', 'error'); return; }
+      accionCalibracion({ accion: 'ph_punto', ph: ph });
+    });
+    $('btnBorrarCalPh').addEventListener('click', function () { accionCalibracion({ accion: 'ph_borrar' }, '¿Borrar la calibración de pH guardada en el ESP32?'); });
+    $('btnCalClara').addEventListener('click', function () { accionCalibracion({ accion: 'turb_referencia' }, '¿El sensor está sumergido en agua purificada limpia y la lectura es estable?'); });
+    $('formCalTurb').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var unt = numeroDe(ev.target.unt.value);
+      if (unt === null || unt < 0) { mensajeCal('Indique la turbidez del patrón en UNT.', 'error'); return; }
+      accionCalibracion({ accion: 'turb_punto', unt: unt }, '¿El valor ' + unt + ' UNT proviene de un patrón o de un turbidímetro, y el sensor está sumergido en esa misma muestra?');
+    });
+    $('btnBorrarCalTurb').addEventListener('click', function () { accionCalibracion({ accion: 'turb_borrar' }, '¿Borrar la calibración de turbidez guardada en el ESP32?'); });
 
     // Configuración
     $('formSistema').addEventListener('submit', guardarSistema);

@@ -237,3 +237,6 @@ textarea { resize: vertical; }
   .barra-lateral, .encabezado-controles, .acciones, .boton-menu { display: none !important; }
   body { background: #fff; }
 }
+.pasos { margin: 0 0 12px; padding-left: 20px; font-size: 13px; color: var(--texto); }
+.pasos li { margin-bottom: 4px; }
+code { font-family: var(--mono); font-size: 12px; background: #eef2f3; padding: 0 4px; border-radius: 2px; }

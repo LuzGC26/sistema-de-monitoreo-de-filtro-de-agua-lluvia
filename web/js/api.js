@@ -35,7 +35,11 @@ AM.api = (function () {
     return fetch(base() + ruta, init)
       .then(function (r) {
         clearTimeout(temporizador);
-        if (!r.ok) throw new Error('HTTP ' + r.status + ' en ' + ruta);
+        if (!r.ok) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            throw new Error(d && d.error ? d.error : 'HTTP ' + r.status + ' en ' + ruta);
+          });
+        }
         return r.json();
       })
       .catch(function (e) {
@@ -60,12 +64,16 @@ AM.api = (function () {
         valor: numero(t.valor),
         unidad: (t.unidad === 'UNT' || t.unidad === 'REL') ? t.unidad : 'V',
         voltaje: numero(t.voltaje_v),
+        voltajeAdc: numero(t.voltaje_adc_v),
+        desvMv: numero(t.desv_mv),
         calibrada: t.calibrada === true && t.unidad === 'UNT'
       },
       ph: {
         estado: p.estado || 'desconectado',
         valor: numero(p.valor),
         voltaje: numero(p.voltaje_v),
+        voltajeAdc: numero(p.voltaje_adc_v),
+        desvMv: numero(p.desv_mv),
         calibrado: p.calibrado === true
       }
     };
@@ -77,6 +85,8 @@ AM.api = (function () {
     lecturas: function () { return solicitar('/api/lecturas').then(normalizarLectura); },
     enviarHora: function () { return solicitar('/api/hora', { metodo: 'POST', cuerpo: { epoch_ms: Date.now() } }); },
     obtenerCalibracion: function () { return solicitar('/api/calibracion'); },
+    // accion: ph_punto {ph} | ph_borrar | turb_referencia | turb_punto {unt} | turb_borrar
+    calibrar: function (cuerpo) { return solicitar('/api/calibracion', { metodo: 'POST', cuerpo: cuerpo }); },
     listarPruebas: function () { return solicitar('/api/pruebas'); },
     guardarPrueba: function (prueba) { return solicitar('/api/pruebas', { metodo: 'POST', cuerpo: prueba }); },
     eliminarPrueba: function (folio) {

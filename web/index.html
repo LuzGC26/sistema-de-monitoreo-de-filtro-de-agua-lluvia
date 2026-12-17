@@ -17,6 +17,7 @@
     <symbol id="i-analisis" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
     <symbol id="i-lab" viewBox="0 0 24 24"><path d="M6 3h12M8 3v13a4 4 0 0 0 8 0V3"/><path d="M8 11h8"/></symbol>
     <symbol id="i-config" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-calibrar" viewBox="0 0 24 24"><path d="M4 21v-6M4 11V3M12 21v-9M12 8V3M20 21v-4M20 13V3"/><path d="M2 15h4M10 8h4M18 17h4"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
     <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
     <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
@@ -44,6 +45,7 @@
       <a href="#historial" data-vista="historial"><svg class="ico"><use href="#i-historial"/></svg>Historial</a>
       <a href="#analisis" data-vista="analisis"><svg class="ico"><use href="#i-analisis"/></svg>Gráficas y análisis</a>
       <a href="#laboratorio" data-vista="laboratorio"><svg class="ico"><use href="#i-lab"/></svg>Laboratorio y clasificación</a>
+      <a href="#calibracion" data-vista="calibracion"><svg class="ico"><use href="#i-calibrar"/></svg>Calibración de sensores</a>
       <a href="#configuracion" data-vista="configuracion"><svg class="ico"><use href="#i-config"/></svg>Configuración</a>
       <a href="#informacion" data-vista="informacion"><svg class="ico"><use href="#i-info"/></svg>Información y normativa</a>
     </nav>
@@ -293,6 +295,50 @@
           <div class="tarjeta">
             <div class="tarjeta-titulo">Clasificación del agua de salida</div>
             <div id="lClasificacion"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CALIBRACIÓN ===================== -->
+      <section class="vista" id="vista-calibracion" hidden>
+        <div class="mensaje mensaje-aviso" id="calAvisoModo" hidden>La calibración se realiza en <strong>modo real</strong>, con el ESP32 conectado. En modo simulación los sensores simulados se consideran calibrados.</div>
+        <div class="tarjeta">
+          <div class="tarjeta-titulo">Señales actuales <span class="etiqueta-origen" id="calOrigen"></span></div>
+          <table class="tabla tabla-compacta">
+            <thead><tr><th>Sensor</th><th>Estado</th><th class="num">Voltaje en GPIO</th><th class="num">Voltaje del sensor</th><th class="num">Variación</th><th class="num">Valor reportado</th></tr></thead>
+            <tbody id="calSenales"></tbody>
+          </table>
+          <p class="texto-tenue">El voltaje del sensor se calcula con el factor del divisor configurado en <code>config.h</code>. Registre un punto solo cuando el estado sea "En operación" y la variación sea baja durante al menos 30 s.</p>
+          <div class="mensaje" id="calMensaje" hidden></div>
+        </div>
+        <div class="rejilla-2">
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">pH · soluciones amortiguadoras</div>
+            <ol class="pasos">
+              <li>Enjuague la sonda con agua destilada y séquela sin frotar el bulbo.</li>
+              <li>Sumerja la sonda en la solución (empiece con pH 7) y espere a que la lectura se estabilice.</li>
+              <li>Indique el pH de la solución y registre el punto. Repita con pH 4 y, si la tiene, pH 10.</li>
+            </ol>
+            <form id="formCalPh" class="formulario rejilla-form">
+              <label>pH de la solución<input name="ph" type="number" step="0.01" min="0" max="14" value="7.00"></label>
+              <div class="acciones"><button class="boton primario" type="submit">Registrar punto de pH</button></div>
+            </form>
+            <table class="tabla tabla-compacta"><thead><tr><th class="num">pH</th><th class="num">Voltaje del sensor (V)</th></tr></thead><tbody id="calPhPuntos"></tbody></table>
+            <div id="calPhEstado" class="texto-tenue"></div>
+            <div class="acciones"><button class="boton peligro" id="btnBorrarCalPh">Borrar calibración de pH</button></div>
+          </div>
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Turbidez · SEN0189</div>
+            <p class="texto-tenue"><strong>Referencia de agua clara</strong>: con el sensor en agua purificada limpia permite reportar turbidez relativa (% de atenuación), que <strong>no equivale a UNT</strong>.</p>
+            <div class="acciones"><button class="boton primario" id="btnCalClara">Registrar referencia de agua clara</button></div>
+            <div id="calTurbRef" class="texto-tenue"></div>
+            <p class="texto-tenue"><strong>Puntos en UNT</strong>: solo con patrones de turbidez o con muestras cuyo valor midió un turbidímetro (por ejemplo, el agua de prueba de la Coordinación). Se requieren al menos 2; no se extrapola fuera del intervalo calibrado.</p>
+            <form id="formCalTurb" class="formulario rejilla-form">
+              <label>Turbidez del patrón o muestra (UNT)<input name="unt" type="number" step="0.01" min="0"></label>
+              <div class="acciones"><button class="boton" type="submit">Registrar punto en UNT</button></div>
+            </form>
+            <table class="tabla tabla-compacta"><thead><tr><th class="num">UNT</th><th class="num">Voltaje del sensor (V)</th></tr></thead><tbody id="calTurbPuntos"></tbody></table>
+            <div class="acciones"><button class="boton peligro" id="btnBorrarCalTurb">Borrar calibración de turbidez</button></div>
           </div>
         </div>
       </section>

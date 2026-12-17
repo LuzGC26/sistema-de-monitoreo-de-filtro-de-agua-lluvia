@@ -44,7 +44,7 @@ Este documento fija los nombres, la API y el almacenamiento. **No cambian entre 
 | Bibliotecas Arduino | `WiFi`, `WebServer`, `LittleFS`, `Preferences` (incluidas) + **ArduinoJson** (única a instalar) | Mínimas instalaciones |
 | Partición de memoria | `Huge APP (3MB No OTA/1MB SPIFFS)` | Espacio para la app web embebida y 1 MB para el historial |
 | Hora | La envía el navegador al ESP32 al conectarse (`POST /api/hora`) | En modo AP no hay NTP ni reloj de respaldo |
-| Historial real | LittleFS del ESP32 (`/pruebas.json`) + copia en el navegador | Sobrevive a recargas y reinicios; accesible desde cualquier dispositivo |
+| Historial real | LittleFS del ESP32 (`/pruebas/<folio>.json`) + copia en el navegador | Sobrevive a recargas y reinicios; accesible desde cualquier dispositivo |
 | Historial simulado | Solo en el navegador (`localStorage`, clave separada) | Nunca se mezcla con los datos reales |
 | Turbidez | Voltaje y turbidez relativa; UNT **solo** si hay calibración con patrones | No se usan fórmulas genéricas de UNT |
 
@@ -67,6 +67,7 @@ AquaMonitor/
 ├── README.md
 ├── docs/
 │   ├── ARQUITECTURA.md          (este documento)
+│   ├── FIRMWARE.md              (firmware, config.h, API detallada, calibración)
 │   ├── CONEXIONES.md            (Etapa 3)
 │   ├── CALIBRACION.md           (Etapa 5)
 │   ├── CLASIFICACION.md         (Etapa 7)
@@ -84,7 +85,8 @@ AquaMonitor/
 │       ├── graficas.js          (gráficas SVG sin internet)
 │       └── app.js               (interfaz y navegación)
 ├── herramientas/
-│   └── generar_web_h.ps1        (convierte web/ en web_files.h, Windows)
+│   ├── generar_web_h.ps1        (convierte web/ en web_files.h, Windows)
+│   └── generar_web_h.py         (equivalente en Python)
 └── firmware/
     ├── 00_prueba_entorno/00_prueba_entorno.ino
     ├── 01_prueba_turbidez/01_prueba_turbidez.ino
@@ -92,7 +94,8 @@ AquaMonitor/
     ├── 03_calibracion/03_calibracion.ino
     └── AquaMonitor_ESP32/
         ├── AquaMonitor_ESP32.ino
-        ├── config.h
+        ├── config.h             (valores ajustables: red, divisores, umbrales, calibración inicial)
+        ├── tipos.h              (estructuras de datos)
         └── web_files.h          (generado)
 ```
 
@@ -114,6 +117,8 @@ Los POST usan `Content-Type: text/plain` con cuerpo JSON y el ESP32 responde con
 `Access-Control-Allow-Origin: *`, para que la app también funcione abierta como archivo local.
 
 Estados de sensor: `ok`, `desconectado`, `fuera_de_rango`, `inestable`, `sin_calibrar`.
+
+El detalle de cuerpos y respuestas está en `docs/FIRMWARE.md`.
 
 ## 6. Modelo de datos de una prueba (resumen)
 

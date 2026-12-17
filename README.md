@@ -12,10 +12,10 @@ con aplicación web local alojada en el propio ESP32 (sin internet).
 |---|---|---|
 | 1 | Arquitectura y herramientas (`docs/ARQUITECTURA.md`, `firmware/00_prueba_entorno`) | Entregada |
 | 2 | Aplicación web con modo simulación (`web/`) | Entregada |
-| 3 | Conexiones físicas | Pendiente |
-| 4 | Pruebas individuales de sensores | Pendiente |
-| 5 | Calibración y validación | Pendiente |
-| 6 | Comunicación ESP32 ↔ aplicación | Pendiente |
+| 3 | Conexiones físicas | En pausa (falta el hardware y las fotos del módulo de pH) |
+| 4 | Pruebas individuales de sensores | Pendiente de hardware (el firmware ya incluye diagnóstico por Monitor Serie) |
+| 5 | Calibración y validación | Firmware y pantalla de calibración entregados; falta calibrar con el hardware |
+| 6 | Comunicación ESP32 ↔ aplicación | Firmware completo entregado (`firmware/AquaMonitor_ESP32`); sin probar en hardware |
 | 7 | Historial, clasificación, alertas, CSV | Pendiente |
 | 8 | Integración con el filtro y pruebas finales | Pendiente |
 | 9 | Entrega y demostración | Pendiente |
@@ -36,6 +36,14 @@ En modo real la aplicación lee el ESP32 en `http://192.168.4.1` (Etapa 6). Los 
 se guardan aparte (claves `aquamonitor_pruebas_simulado_v1` y `aquamonitor_pruebas_real_v1` del navegador),
 llevan folio `SIM-` y nunca se mezclan con los reales.
 
+## Firmware del ESP32
+
+`firmware/AquaMonitor_ESP32/AquaMonitor_ESP32.ino` incluye la lectura filtrada de GPIO34 y GPIO35, la detección de fallas,
+la calibración, el historial en LittleFS, la API JSON y la aplicación web incrustada. Todos los valores ajustables
+(divisores, umbrales, calibración inicial) están en `config.h`. Instrucciones completas en `docs/FIRMWARE.md`.
+
+Si modifica `web/`, regenere `web_files.h` con `herramientas/generar_web_h.ps1` (Windows) o `generar_web_h.py`.
+
 ## Herramientas
 
 - Arduino IDE 2.3.x (Windows).
@@ -51,6 +59,13 @@ llevan folio `SIM-` y nunca se mezclan con los reales.
 - Dirección: `http://192.168.4.1`
 
 ## Verificación del código
+
+El firmware `AquaMonitor_ESP32` compila sin errores ni advertencias para `esp32:esp32:esp32` 3.3.13 con
+ArduinoJson 7.2.1 (Huge APP: 34 %; partición por defecto: 81 %). La aplicación se probó en Chromium contra un
+servidor que imita la API del firmware: calibración de pH y turbidez, captura real, sincronización con el ESP32,
+recuperación del historial en un navegador nuevo y alerta de sensor desconectado. **Nada se ha probado aún en el
+ESP32 físico ni con los sensores.**
+
 
 La aplicación web se probó de forma automatizada en Chromium (escritorio 1366 px y móvil 390 px):
 creación de pruebas, captura de entrada y salida, volumen y tiempo, finalización, historial, filtros,
