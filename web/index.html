@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaMonitor · Monitoreo de calidad del agua</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- Iconografía (trazo uniforme de 1.6 px) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-medir" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9.5V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-historial" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-analisis" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24"><path d="M6 3h12M8 3v13a4 4 0 0 0 8 0V3"/><path d="M8 11h8"/></symbol>
+    <symbol id="i-config" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </defs>
+</svg>
+
+<div class="estructura">
+  <aside class="barra-lateral" id="barraLateral">
+    <div class="marca">
+      <div class="marca-simbolo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.2 6 7.6 6 10.8A6 6 0 0 1 6 13.8C6 10.6 8.5 7.2 12 3z"/></svg>
+      </div>
+      <div>
+        <div class="marca-nombre" data-texto="NOMBRE_SISTEMA">AquaMonitor</div>
+        <div class="marca-sub">Calidad del agua</div>
+      </div>
+    </div>
+    <nav class="navegacion" aria-label="Navegación principal">
+      <a href="#panel" data-vista="panel"><svg class="ico"><use href="#i-panel"/></svg>Panel general</a>
+      <a href="#mediciones" data-vista="mediciones"><svg class="ico"><use href="#i-medir"/></svg>Mediciones</a>
+      <a href="#historial" data-vista="historial"><svg class="ico"><use href="#i-historial"/></svg>Historial</a>
+      <a href="#analisis" data-vista="analisis"><svg class="ico"><use href="#i-analisis"/></svg>Gráficas y análisis</a>
+      <a href="#laboratorio" data-vista="laboratorio"><svg class="ico"><use href="#i-lab"/></svg>Laboratorio y clasificación</a>
+      <a href="#configuracion" data-vista="configuracion"><svg class="ico"><use href="#i-config"/></svg>Configuración</a>
+      <a href="#informacion" data-vista="informacion"><svg class="ico"><use href="#i-info"/></svg>Información y normativa</a>
+    </nav>
+    <div class="barra-pie">
+      <div>Versión <span id="version"></span></div>
+      <div id="pieModo"></div>
+    </div>
+  </aside>
+
+  <div class="contenido">
+    <header class="encabezado">
+      <button class="boton-menu" id="botonMenu" aria-label="Abrir menú"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <div class="encabezado-texto">
+        <div class="encabezado-institucion" data-texto="INSTITUCION"></div>
+        <h1 id="tituloVista">Panel general</h1>
+        <div class="encabezado-proyecto" data-texto="PROYECTO"></div>
+      </div>
+      <div class="encabezado-controles">
+        <div class="selector-modo" role="group" aria-label="Modo de operación">
+          <button data-modo="real">Modo real</button>
+          <button data-modo="simulado">Simulación</button>
+        </div>
+        <div class="estado-conexion" id="estadoConexion"><span class="punto"></span><span class="texto">—</span></div>
+      </div>
+    </header>
+
+    <div class="aviso-simulacion" id="avisoSimulacion" hidden>
+      MODO SIMULACIÓN · Los datos de esta pantalla son generados por software. No son resultados experimentales
+      y se guardan por separado de las mediciones reales.
+    </div>
+    <div class="aviso-legal">
+      El prototipo no certifica la potabilidad del agua. El agua experimental no debe beberse.
+    </div>
+
+    <main id="principal">
+
+      <!-- ===================== PANEL GENERAL ===================== -->
+      <section class="vista" id="vista-panel">
+        <div class="rejilla-estado">
+          <div class="indicador"><div class="indicador-etiqueta">Conexión con ESP32</div><div class="indicador-valor" id="pConexion">—</div></div>
+          <div class="indicador"><div class="indicador-etiqueta">Sensor de turbidez</div><div class="indicador-valor" id="pSensorTurb">—</div></div>
+          <div class="indicador"><div class="indicador-etiqueta">Sensor de pH</div><div class="indicador-valor" id="pSensorPh">—</div></div>
+          <div class="indicador"><div class="indicador-etiqueta">Última lectura</div><div class="indicador-valor" id="pUltima">—</div></div>
+        </div>
+
+        <div class="rejilla-2">
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Lectura actual del vaso de muestreo <span class="etiqueta-origen" id="pOrigenLectura"></span></div>
+            <div class="lectura-actual">
+              <div><div class="lectura-etiqueta">Turbidez</div><div class="lectura-valor" id="pTurbActual">—</div><div class="lectura-nota" id="pTurbNota"></div></div>
+              <div><div class="lectura-etiqueta">pH</div><div class="lectura-valor" id="pPhActual">—</div><div class="lectura-nota" id="pPhNota"></div></div>
+            </div>
+            <div id="gTendencia"></div>
+          </div>
+
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Prueba <span id="pFolio">—</span> <span class="chip" id="pEstadoPrueba"></span></div>
+            <table class="tabla tabla-compacta">
+              <thead><tr><th>Parámetro</th><th class="num">Entrada</th><th class="num">Salida</th></tr></thead>
+              <tbody>
+                <tr><td>Turbidez</td><td class="num" id="pTurbEnt">—</td><td class="num" id="pTurbSal">—</td></tr>
+                <tr><td>pH</td><td class="num" id="pPhEnt">—</td><td class="num" id="pPhSal">—</td></tr>
+              </tbody>
+            </table>
+            <dl class="datos">
+              <div><dt>Reducción de turbidez</dt><dd id="pReduccion">—</dd></div>
+              <div><dt>Volumen procesado</dt><dd id="pVolIni">—</dd></div>
+              <div><dt>Volumen recuperado</dt><dd id="pVolRec">—</dd></div>
+              <div><dt>Tiempo de filtración</dt><dd id="pTiempo">—</dd></div>
+              <div><dt>Caudal promedio</dt><dd id="pCaudal">—</dd></div>
+              <div><dt>Clasificación preliminar</dt><dd id="pClasificacion">—</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <div class="tarjeta-titulo">Alertas del sistema</div>
+          <ul class="lista-alertas" id="pAlertas"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== MEDICIONES ===================== -->
+      <section class="vista" id="vista-mediciones" hidden>
+        <div class="tarjeta" id="mSimControles" hidden>
+          <div class="tarjeta-titulo">Escenario de simulación</div>
+          <p class="texto-tenue">Define qué devuelve el ESP32 simulado. Afecta al panel y a las capturas.</p>
+          <div class="formulario rejilla-form">
+            <label>Escenario<select id="selEscenario"></select></label>
+            <div class="texto-tenue" id="descEscenario"></div>
+          </div>
+        </div>
+
+        <div class="tarjeta" id="mSinPrueba">
+          <div class="tarjeta-titulo">Nueva prueba de filtración</div>
+          <form id="formNuevaPrueba" class="formulario rejilla-form">
+            <label>Responsable<input name="responsable" maxlength="60" placeholder="Nombre de quien opera"></label>
+            <label>Volumen inicial alimentado (L)<input name="volumenInicialL" type="number" step="0.1" min="0" value="40"></label>
+            <label class="ancho-completo">Descripción<input name="descripcion" maxlength="140" placeholder="Ej. Prueba con 40 L de agua de la Coordinación, configuración A"></label>
+            <div class="ancho-completo acciones"><button class="boton primario" type="submit">Crear prueba</button></div>
+          </form>
+        </div>
+
+        <div id="mConPrueba" hidden>
+          <div class="barra-prueba">
+            <div><span class="barra-prueba-folio" id="mFolio"></span> <span class="chip" id="mEstado"></span> <span class="texto-tenue" id="mCreada"></span></div>
+            <div class="acciones">
+              <button class="boton" id="btnCambiarPrueba">Nueva prueba</button>
+              <button class="boton primario" id="btnFinalizar">Finalizar prueba</button>
+            </div>
+          </div>
+
+          <div class="rejilla-2">
+            <div class="tarjeta">
+              <div class="tarjeta-titulo">1. Muestra en el vaso</div>
+              <div class="selector-muestra" role="radiogroup">
+                <label><input type="radio" name="muestra" value="entrada" checked> Entrada (agua sin filtrar)</label>
+                <label><input type="radio" name="muestra" value="salida"> Salida (agua filtrada)</label>
+              </div>
+              <p class="texto-tenue">Enjuague la sonda de pH y el sensor de turbidez con agua limpia y séquelos antes de cambiar de muestra.</p>
+
+              <div class="tarjeta-titulo">2. Lectura actual</div>
+              <div class="lectura-actual">
+                <div><div class="lectura-etiqueta">Turbidez</div><div class="lectura-valor" id="mTurb">—</div><div class="lectura-nota" id="mTurbNota"></div></div>
+                <div><div class="lectura-etiqueta">pH</div><div class="lectura-valor" id="mPh">—</div><div class="lectura-nota" id="mPhNota"></div></div>
+              </div>
+
+              <div class="tarjeta-titulo">3. Captura</div>
+              <div class="acciones">
+                <button class="boton primario" id="btnCapturar">Capturar medición de entrada</button>
+                <button class="boton" id="btnManual">Captura manual</button>
+              </div>
+              <div class="progreso" id="mProgreso" hidden><div class="progreso-barra"></div><span></span></div>
+              <div class="mensaje" id="mMensaje" hidden></div>
+
+              <form id="formManual" class="formulario rejilla-form" hidden>
+                <label>Turbidez<input name="turbidez" type="number" step="0.01" min="0"></label>
+                <label>Unidad<select name="unidad"><option value="UNT">UNT (turbidímetro)</option><option value="REL">% relativo</option></select></label>
+                <label>pH<input name="ph" type="number" step="0.01" min="0" max="14"></label>
+                <label>Instrumento<input name="instrumento" maxlength="60" placeholder="Ej. tiras de pH, turbidímetro"></label>
+                <div class="ancho-completo texto-tenue">Use la captura manual solo con instrumentos externos (tiras de pH, turbidímetro de laboratorio). Se registra con origen "manual".</div>
+                <div class="ancho-completo acciones"><button class="boton primario" type="submit">Guardar medición manual</button><button class="boton" type="button" id="btnCancelarManual">Cancelar</button></div>
+              </form>
+            </div>
+
+            <div class="tarjeta">
+              <div class="tarjeta-titulo">4. Comparación de la prueba</div>
+              <table class="tabla tabla-compacta">
+                <thead><tr><th>Parámetro</th><th class="num">Entrada</th><th class="num">Salida</th></tr></thead>
+                <tbody id="mComparacion"></tbody>
+              </table>
+              <div class="texto-tenue" id="mReduccion"></div>
+
+              <div class="tarjeta-titulo">5. Volumen y tiempo</div>
+              <form id="formVolumen" class="formulario rejilla-form">
+                <label>Volumen alimentado (L)<input name="volumenInicialL" type="number" step="0.1" min="0"></label>
+                <label>Volumen recuperado (L)<input name="volumenRecuperadoL" type="number" step="0.1" min="0"></label>
+                <label>Tiempo de filtración (min)<input name="tiempoMin" type="number" step="0.1" min="0"></label>
+                <label>Caudal promedio (L/min)<input id="mCaudal" readonly tabindex="-1"></label>
+                <div class="ancho-completo acciones">
+                  <button class="boton" type="submit">Guardar volumen y tiempo</button>
+                  <button class="boton" type="button" id="btnCronometro">Iniciar cronómetro</button>
+                  <span class="cronometro" id="mCronometro"></span>
+                </div>
+              </form>
+
+              <div class="tarjeta-titulo">6. Observaciones</div>
+              <form id="formObservacion" class="formulario">
+                <textarea name="texto" rows="2" maxlength="400" placeholder="Fugas, arrastre de partículas, cambios de caudal, color, olor..."></textarea>
+                <div class="acciones"><button class="boton" type="submit">Agregar observación</button></div>
+              </form>
+              <ul class="lista-observaciones" id="mObservaciones"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== HISTORIAL ===================== -->
+      <section class="vista" id="vista-historial" hidden>
+        <div class="tarjeta">
+          <div class="filtros">
+            <label>Buscar<input id="fBuscar" placeholder="Folio, responsable u observación"></label>
+            <label>Clasificación<select id="fClasif"><option value="">Todas</option><option value="CONSUMO">Apta para consumo</option><option value="NO_POTABLE">Apta para uso no potable</option><option value="NO_APTA">No apta</option><option value="PENDIENTE">Evaluación pendiente</option></select></label>
+            <label>Estado<select id="fEstado"><option value="">Todos</option><option value="abierta">Abierta</option><option value="finalizada">Finalizada</option></select></label>
+            <label>Desde<input id="fDesde" type="date"></label>
+            <label>Hasta<input id="fHasta" type="date"></label>
+          </div>
+          <div class="acciones barra-acciones">
+            <span class="texto-tenue" id="hConteo"></span>
+            <span class="separador"></span>
+            <button class="boton" id="btnCSV"><svg class="ico"><use href="#i-descarga"/></svg>Exportar CSV</button>
+            <button class="boton" id="btnRespaldo"><svg class="ico"><use href="#i-descarga"/></svg>Respaldo JSON</button>
+            <label class="boton">Importar respaldo<input type="file" id="inImportar" accept=".json,application/json" hidden></label>
+          </div>
+          <div class="tabla-contenedor">
+            <table class="tabla" id="tablaHistorial">
+              <thead><tr>
+                <th>Folio</th><th>Fecha y hora</th><th class="num">Turb. inicial</th><th class="num">Turb. final</th><th>Unidad</th>
+                <th class="num">Reducción</th><th class="num">pH inicial</th><th class="num">pH final</th><th class="num">Vol. ini./rec. (L)</th>
+                <th class="num">Tiempo (min)</th><th class="num">Caudal (L/min)</th><th>Clasificación</th><th>Calibración</th><th>Origen</th><th>Estado</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== GRÁFICAS ===================== -->
+      <section class="vista" id="vista-analisis" hidden>
+        <div class="tarjeta">
+          <div class="filtros">
+            <label>Unidad de turbidez<select id="aUnidad"><option value="UNT">UNT (calibrada)</option><option value="REL">% relativo</option></select></label>
+            <label>Pruebas<select id="aAlcance"><option value="finalizadas">Solo finalizadas</option><option value="todas">Todas</option></select></label>
+          </div>
+          <p class="texto-tenue">Solo se grafican mediciones válidas. La reducción se calcula únicamente con turbidez de entrada y salida en la misma unidad. El pH se compara contra su intervalo de referencia; no se calcula como porcentaje de remoción.</p>
+        </div>
+        <div class="rejilla-2">
+          <div class="tarjeta"><div class="tarjeta-titulo">Turbidez antes y después, por prueba</div><div id="gTurbidez"></div></div>
+          <div class="tarjeta"><div class="tarjeta-titulo">pH antes y después, por prueba</div><div id="gPh"></div></div>
+          <div class="tarjeta"><div class="tarjeta-titulo">Eficiencia de reducción de turbidez (%)</div><div id="gReduccion"></div></div>
+          <div class="tarjeta"><div class="tarjeta-titulo">Resultados de las pruebas</div><div id="aResumen"></div></div>
+          <div class="tarjeta"><div class="tarjeta-titulo">Evolución histórica de la turbidez de salida</div><div id="gEvolTurb"></div></div>
+          <div class="tarjeta"><div class="tarjeta-titulo">Evolución histórica del pH de salida</div><div id="gEvolPh"></div></div>
+        </div>
+      </section>
+
+      <!-- ===================== LABORATORIO ===================== -->
+      <section class="vista" id="vista-laboratorio" hidden>
+        <div class="tarjeta">
+          <div class="filtros"><label>Prueba<select id="lPrueba"></select></label></div>
+        </div>
+        <div class="rejilla-2" id="lContenido">
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Resultados de laboratorio (Biotecnología)</div>
+            <form id="formLab" class="formulario rejilla-form">
+              <label>E. coli / coliformes termotolerantes<select name="ecoli"><option value="no_realizada">No realizada</option><option value="no_detectable">No detectable (ausencia)</option><option value="detectable">Detectable (presencia)</option></select></label>
+              <label>Coliformes totales<select name="coliformesTotales"><option value="no_realizada">No realizada</option><option value="no_detectable">No detectable (ausencia)</option><option value="detectable">Detectable (presencia)</option></select></label>
+              <label>Color verdadero (UC)<input name="colorUC" type="number" step="0.1" min="0"></label>
+              <label>Turbiedad medida en laboratorio (UNT)<input name="turbidezLabUNT" type="number" step="0.01" min="0"></label>
+              <label>pH medido en laboratorio<input name="phLab" type="number" step="0.01" min="0" max="14"></label>
+              <label>Demás parámetros aplicables NOM-127<select name="fisicoquimicosCompletos"><option value="pendiente">Pendiente / no analizados</option><option value="cumple">Cumple (validado)</option><option value="no_cumple">No cumple</option></select></label>
+              <label>Responsable de Biotecnología<input name="responsable" maxlength="60"></label>
+              <label>Fecha del análisis<input name="fecha" type="date"></label>
+              <label class="ancho-completo">Notas y observaciones de Biotecnología<textarea name="notas" rows="3" maxlength="600"></textarea></label>
+              <div class="ancho-completo acciones"><button class="boton primario" type="submit">Guardar resultados</button></div>
+            </form>
+          </div>
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Clasificación del agua de salida</div>
+            <div id="lClasificacion"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CONFIGURACIÓN ===================== -->
+      <section class="vista" id="vista-configuracion" hidden>
+        <div class="rejilla-2">
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Sistema</div>
+            <form id="formSistema" class="formulario rejilla-form">
+              <label>Nombre del sistema<input name="NOMBRE_SISTEMA" maxlength="40"></label>
+              <label>Dirección del ESP32<input name="ESP32_URL" maxlength="80"></label>
+              <label class="ancho-completo">Institución<input name="INSTITUCION" maxlength="120"></label>
+              <label class="ancho-completo">Proyecto<input name="PROYECTO" maxlength="120"></label>
+              <label>Límite de turbidez para alertas (UNT)<input name="LIMITE_TURBIDEZ_UNT" type="number" step="0.1" min="0"></label>
+              <label>Lecturas promediadas por captura<input name="LECTURAS_POR_CAPTURA" type="number" min="3" max="20"></label>
+              <div class="ancho-completo acciones"><button class="boton primario" type="submit">Guardar</button></div>
+            </form>
+          </div>
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Criterios de uso no potable (los define Biotecnología)</div>
+            <p class="texto-tenue">La NOM-127-SSA1-2021 regula el agua para uso y consumo humano; no fija límites para riego o sanitarios. Registre aquí los criterios que Biotecnología justifique y valide, con su fundamento. Sin estos criterios, el sistema no asigna "apta para uso no potable" ni "no apta".</p>
+            <form id="formNoPotable" class="formulario rejilla-form">
+              <label class="ancho-completo">Uso previsto<input name="usoPrevisto" maxlength="80" placeholder="Ej. riego de áreas verdes, descarga de sanitarios"></label>
+              <label>Turbiedad máxima (UNT)<input name="turbidezMaxUNT" type="number" step="0.1" min="0"></label>
+              <label>Requiere E. coli no detectable<select name="requiereAusenciaEcoli"><option value="true">Sí</option><option value="false">No</option></select></label>
+              <label>pH mínimo<input name="phMin" type="number" step="0.1" min="0" max="14"></label>
+              <label>pH máximo<input name="phMax" type="number" step="0.1" min="0" max="14"></label>
+              <label class="ancho-completo">Fundamento (norma, guía o referencia)<input name="fundamento" maxlength="200"></label>
+              <label>Validado por<input name="validadoPor" maxlength="80"></label>
+              <label>Fecha de validación<input name="fechaValidacion" type="date"></label>
+              <div class="ancho-completo acciones"><button class="boton primario" type="submit">Guardar criterios</button></div>
+            </form>
+          </div>
+          <div class="tarjeta">
+            <div class="tarjeta-titulo">Almacenamiento</div>
+            <dl class="datos" id="cAlmacen"></dl>
+            <div class="acciones">
+              <button class="boton" id="btnBorrarSim">Borrar datos simulados</button>
+              <button class="boton" id="btnRestablecer">Restablecer configuración</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== INFORMACIÓN ===================== -->
+      <section class="vista" id="vista-informacion" hidden>
+        <div class="tarjeta texto-largo">
+          <div class="tarjeta-titulo">Alcance del sistema</div>
+          <p>Este sistema registra y compara la turbidez y el pH del agua antes y después del filtro de agua de lluvia del equipo. Es un prototipo académico: <strong>no certifica la potabilidad del agua</strong>. El agua experimental no debe beberse ni usarse para consumo humano.</p>
+          <div class="tarjeta-titulo">Referencias de la convocatoria (Reto 2)</div>
+          <table class="tabla tabla-compacta">
+            <thead><tr><th>Parámetro</th><th>Unidad</th><th>Referencia</th><th>Medición en este sistema</th></tr></thead>
+            <tbody>
+              <tr><td>Turbiedad</td><td>UNT</td><td>Máximo 4.0</td><td>Sensor SEN0189: voltaje o turbidez relativa; UNT solo con calibración por patrones o turbidímetro</td></tr>
+              <tr><td>pH</td><td>unidades de pH</td><td>6.5 a 8.5</td><td>Sonda de pH calibrada con soluciones amortiguadoras</td></tr>
+              <tr><td>Color verdadero</td><td>UC</td><td>Máximo 15</td><td>Registro manual de laboratorio</td></tr>
+              <tr><td>Indicadores microbiológicos</td><td>presencia / ausencia</td><td>No detectable</td><td>Registro manual de Biotecnología</td></tr>
+              <tr><td>Caudal</td><td>L/min</td><td>Tiempo total para filtrar 40 L</td><td>Volumen recuperado / tiempo (registro manual)</td></tr>
+            </tbody>
+          </table>
+          <p class="texto-tenue">Fuente de referencia: NOM-127-SSA1-2021, Agua para uso y consumo humano. Límites permisibles de la calidad del agua (DOF, 2 de mayo de 2022). Los límites deben verificarse contra el texto oficial vigente antes de afirmar cumplimiento. Cumplir turbidez y pH no basta para considerar potable el agua: se requiere el cumplimiento de todos los parámetros microbiológicos y fisicoquímicos aplicables.</p>
+          <div class="tarjeta-titulo">Origen de los datos</div>
+          <ul>
+            <li><strong>Real</strong>: lectura de los sensores conectados al ESP32.</li>
+            <li><strong>Manual</strong>: valor capturado de un instrumento externo (tiras de pH, turbidímetro).</li>
+            <li><strong>Simulado</strong>: generado por el modo simulación; nunca se mezcla con los registros reales.</li>
+          </ul>
+          <div class="tarjeta-titulo">Almacenamiento y sus limitaciones</div>
+          <p>El historial se guarda en el navegador (localStorage) y, en modo real, también en la memoria del ESP32. El almacenamiento del navegador es propio de cada dispositivo y de cada dirección (no se comparte entre celular y laptop) y se pierde si se borran los datos del sitio. Exporte el CSV y el respaldo JSON al terminar cada prueba.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Ventana de detalle -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="modal-encabezado"><h2 id="modalTitulo"></h2><button class="boton-icono" id="modalCerrar" aria-label="Cerrar"><svg class="ico"><use href="#i-cerrar"/></svg></button></div>
+    <div class="modal-cuerpo" id="modalCuerpo"></div>
+    <div class="modal-pie" id="modalPie"></div>
+  </div>
+</div>
+<div class="notificacion" id="notificacion" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/simulador.js"></script>
+<script src="js/api.js"></script>
+<script src="js/almacen.js"></script>
+<script src="js/clasificacion.js"></script>
+<script src="js/graficas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

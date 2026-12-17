@@ -11,7 +11,7 @@ con aplicación web local alojada en el propio ESP32 (sin internet).
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 1 | Arquitectura y herramientas (`docs/ARQUITECTURA.md`, `firmware/00_prueba_entorno`) | Entregada |
-| 2 | Aplicación web con modo simulación | Pendiente |
+| 2 | Aplicación web con modo simulación (`web/`) | Entregada |
 | 3 | Conexiones físicas | Pendiente |
 | 4 | Pruebas individuales de sensores | Pendiente |
 | 5 | Calibración y validación | Pendiente |
@@ -22,8 +22,19 @@ con aplicación web local alojada en el propio ESP32 (sin internet).
 
 ## Estructura
 
-Ver `docs/ARQUITECTURA.md` (sección 4). Las carpetas `web/`, `herramientas/` y los sketches de las
-etapas 4–6 se agregan conforme avanza el desarrollo.
+Ver `docs/ARQUITECTURA.md` (sección 4). La carpeta `herramientas/` y los sketches de las etapas 4–6 se
+agregan conforme avanza el desarrollo.
+
+## Aplicación web (sin instalar nada)
+
+1. Abra `web/index.html` con doble clic (Chrome o Edge).
+2. Pulse **Simulación** en el encabezado para trabajar sin ESP32.
+3. En **Mediciones** cree una prueba, capture entrada y salida, registre volumen y tiempo, y finalice.
+4. En **Historial** exporte el CSV. En **Gráficas y análisis** revise los resultados.
+
+En modo real la aplicación lee el ESP32 en `http://192.168.4.1` (Etapa 6). Los datos simulados
+se guardan aparte (claves `aquamonitor_pruebas_simulado_v1` y `aquamonitor_pruebas_real_v1` del navegador),
+llevan folio `SIM-` y nunca se mezclan con los reales.
 
 ## Herramientas
 
@@ -40,6 +51,12 @@ etapas 4–6 se agregan conforme avanza el desarrollo.
 - Dirección: `http://192.168.4.1`
 
 ## Verificación del código
+
+La aplicación web se probó de forma automatizada en Chromium (escritorio 1366 px y móvil 390 px):
+creación de pruebas, captura de entrada y salida, volumen y tiempo, finalización, historial, filtros,
+exportación CSV, laboratorio, criterios de uso no potable, gráficas, escenarios de falla y persistencia
+tras recargar. Sin errores de JavaScript.
+
 
 El sketch `00_prueba_entorno.ino` se compiló sin errores ni advertencias con arduino-cli para
 `esp32:esp32:esp32` (núcleos 2.0.9 y 3.3.13). No se ha probado en hardware físico.

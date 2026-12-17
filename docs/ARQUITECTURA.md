@@ -108,7 +108,10 @@ Arduino IDE exige que cada `.ino` esté en una carpeta con su mismo nombre.
 | GET / POST | `/api/calibracion` | Consultar / guardar coeficientes de calibración |
 | GET | `/api/pruebas` | Lista de pruebas reales guardadas |
 | POST | `/api/pruebas` | Crear o actualizar una prueba (por folio) |
-| DELETE | `/api/pruebas?folio=...` | Eliminar una prueba |
+| POST | `/api/pruebas/eliminar` | Eliminar una prueba (`{"folio": ...}`) |
+
+Los POST usan `Content-Type: text/plain` con cuerpo JSON y el ESP32 responde con
+`Access-Control-Allow-Origin: *`, para que la app también funcione abierta como archivo local.
 
 Estados de sensor: `ok`, `desconectado`, `fuera_de_rango`, `inestable`, `sin_calibrar`.
 
